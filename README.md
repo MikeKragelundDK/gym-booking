@@ -33,7 +33,3 @@ Integration tests use the configured test database and roll back booking changes
 2. Select a member and Strength, then book 17:00–18:00. Confirm the redirect shows the booking in Strength and Cardio stays empty.
 3. Refresh the page and check that there is still one booking. Restart the app and confirm the booking persists.
 4. Cancel the booking and confirm Strength is empty again and Cardio is unchanged.
-
-## Limitations
-
-Room capacities are informational. Distinct visits can overlap, including visits by the same member. Exact duplicates are rejected. Anyone with local access can use the member selector and cancel bookings. The application is intended solely as a local demo.
