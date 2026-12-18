@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Gym Booking</title>
+    <link rel="stylesheet" href="/schedule.css" th:href="@{/schedule.css}">
+</head>
+<body>
+<header class="masthead">
+    <div class="shell masthead-inner">
+        <h1>Gym Booking</h1>
+        <span>06:00–23:00 · Copenhagen time</span>
+    </div>
+</header>
+<main class="shell">
+    <section aria-labelledby="schedule-heading">
+        <div class="day-header">
+            <div>
+                <h2 id="schedule-heading">Room schedule</h2>
+                <p class="selected-day" th:text="${#temporals.format(day, 'EEEE, d MMMM yyyy', #locale)}">Friday, 18 December 2026</p>
+            </div>
+            <form method="get" th:action="@{/}" class="day-picker">
+                <a class="button secondary arrow" th:href="@{/(date=${previousDay})}" aria-label="Previous day">←</a>
+                <div>
+                    <label for="view-date">Schedule date</label>
+                    <input type="date" id="view-date" name="date" th:value="${day}" required>
+                </div>
+                <button class="secondary" type="submit">Go</button>
+                <a class="button secondary arrow" th:href="@{/(date=${nextDay})}" aria-label="Next day">→</a>
+            </form>
+        </div>
+
+        <p class="notice" role="status" th:if="${notice}" th:text="${notice}"></p>
+
+        <div class="rooms">
+            <article class="room" th:each="schedule : ${schedules}">
+                <header class="room-header">
+                    <h3 th:text="${schedule.room.name}">Strength</h3>
+                    <span th:text="|Capacity ${schedule.room.capacity}|">Capacity 4</span>
+                </header>
+                <p class="empty" th:if="${schedule.bookings.empty}">No bookings for this date.</p>
+                <ul class="booking-list" th:unless="${schedule.bookings.empty}">
+                    <li th:each="booking : ${schedule.bookings}">
+                        <div>
+                            <strong th:text="|${#temporals.format(booking.startTime, 'HH:mm')}–${#temporals.format(booking.endTime, 'HH:mm')}|">17:00–18:00</strong>
+                            <span th:text="${booking.member.displayName}">Ada Rowan</span>
+                        </div>
+                        <form method="post" th:action="@{/bookings/{id}/cancel(id=${booking.id})}">
+                            <input type="hidden" name="date" th:value="${day}">
+                            <button type="submit" class="secondary cancel"
+                                    th:aria-label="|Cancel booking for ${booking.member.displayName} at ${booking.startTime}|">Cancel</button>
+                        </form>
+                    </li>
+                </ul>
+            </article>
+        </div>
+        <p class="capacity-note">Room capacity is shown for reference. Bookings may overlap.</p>
+    </section>
+
+    <section class="booking-panel" aria-labelledby="booking-heading">
+        <h2 id="booking-heading">Book a visit</h2>
+        <p>Choose times in 15-minute increments using 24-hour time.</p>
+        <form method="post" th:action="@{/bookings}" th:object="${bookingForm}">
+            <div class="errors" role="alert" th:if="${#fields.hasAnyErrors()}">
+                <p>Check your booking details.</p>
+                <ul><li th:each="error : ${#fields.allErrors()}" th:text="${error}"></li></ul>
+            </div>
+            <div class="booking-fields">
+                <div>
+                    <label for="memberId">Member</label>
+                    <select th:field="*{memberId}" required>
+                        <option value="">Select a member</option>
+                        <option th:each="member : ${members}" th:value="${member.id}" th:text="${member.displayName}"></option>
+                    </select>
+                </div>
+                <div>
+                    <label for="roomId">Room</label>
+                    <select th:field="*{roomId}" required>
+                        <option value="">Select a room</option>
+                        <option th:each="schedule : ${schedules}" th:value="${schedule.room.id}" th:text="${schedule.room.name}"></option>
+                    </select>
+                </div>
+                <div>
+                    <label for="date">Booking date</label>
+                    <input type="date" th:field="*{date}" required>
+                </div>
+                <div class="time-fields">
+                    <div>
+                        <label for="startTime">Start time</label>
+                        <input type="text" th:field="*{startTime}" placeholder="17:00" required>
+                    </div>
+                    <div>
+                        <label for="endTime">End time</label>
+                        <input type="text" th:field="*{endTime}" placeholder="18:00" required>
+                    </div>
+                </div>
+            </div>
+            <button type="submit">Confirm booking</button>
+        </form>
+    </section>
+</main>
+</body>
+</html>
